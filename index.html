@@ -24,6 +24,14 @@ canvas{width:min(100%,400px,calc((100vh - 120px)*2/3));aspect-ratio:2/3;border:3
 </style>
 
 <style>body{margin:0;overflow-x:hidden}[hidden]{display:none!important}main{min-height:100dvh}</style>
+<style>
+#story{gap:12px;justify-content:safe center}
+#c{width:min(100%,400px,max(220px,calc((100dvh - 340px)*2/3)))}
+#song{width:min(100%,356px);height:200px;flex:none}
+#song iframe{width:100%;height:100%;border:0;border-radius:12px}
+#hint{margin:0;font-size:1rem}
+#story.off{position:absolute;left:-9999px;top:0;width:100%}
+</style>
 </head>
 <body>
 <main id="intro">
@@ -35,8 +43,10 @@ canvas{width:min(100%,400px,calc((100vh - 120px)*2/3));aspect-ratio:2/3;border:3
   <button id="go">click onlyyy if you wanna smile</button>
 </main>
 
-<main id="story" hidden>
+<main id="story" class="off">
   <canvas id="c" width="400" height="600" role="img" aria-label="A cartoon boy flies from Hyderabad to Ahmedabad, cheers with a girl, kisses her forehead and pats her head"></canvas>
+  <div id="song"><div id="yt"></div></div>
+  <p id="hint">song not playing? tap play on it, or <a href="https://youtu.be/glscfhJyZHo?t=127" target="_blank" rel="noopener">open it here</a></p>
   <button id="again">watch again</button>
 </main>
 
@@ -192,9 +202,18 @@ function draw(T){
   if(i===4&&t>3.8)again.style.visibility='visible'}
 function loop(now){t0??=now;draw((now-t0)/1000);raf=requestAnimationFrame(loop)}
 function play(){cancelAnimationFrame(raf);t0=null;again.style.visibility='hidden';raf=requestAnimationFrame(loop)}
-go.onclick=()=>{intro.hidden=true;story.hidden=false;
+// player is created on page load so it is ready when she taps
+let yt,ytReady=false;
+window.onYouTubeIframeAPIReady=()=>{yt=new YT.Player('yt',{width:'100%',height:'100%',videoId:'glscfhJyZHo',
+  playerVars:{start:127,playsinline:1,rel:0},
+  events:{onReady:()=>{ytReady=true;if(!story.classList.contains('off'))music()},
+    onStateChange:e=>{if(e.data===1)hint.hidden=true},
+    onError:()=>{hint.hidden=false}}})};
+function music(){if(ytReady){yt.unMute();yt.setVolume(100);yt.loadVideoById({videoId:'glscfhJyZHo',startSeconds:127})}}
+go.onclick=()=>{intro.hidden=true;story.classList.remove('off');music();
   const r=Math.min(3,window.devicePixelRatio||1);cv.width=400*r;cv.height=600*r;g.setTransform(r,0,0,r,0,0);play()};
-again.onclick=play;
+again.onclick=()=>{music();play()};
 </script>
+<script src="https://www.youtube.com/iframe_api"></script>
 </body>
 </html>
